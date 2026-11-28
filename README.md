@@ -1,6 +1,6 @@
 # Mueblería Hermanos Jota
 
-Aplicación web full stack (MERN) para una mueblería: catálogo guardado en MongoDB con alta, edición y baja de productos, detalle de cada pieza, carrito de compras y formulario de contacto.
+Aplicación web full stack (MERN) para una mueblería: catálogo guardado en MongoDB, detalle de cada pieza, carrito de compras, formulario de contacto y cuentas de usuario con registro y login. Los administradores pueden dar de alta, editar y eliminar productos.
 
 **Integrantes**
 
