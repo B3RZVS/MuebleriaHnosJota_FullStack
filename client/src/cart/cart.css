@@ -234,6 +234,15 @@
   opacity: 0.55;
 }
 
+.mensaje-compra {
+  margin: 16px 0 0;
+  padding: 10px 12px;
+  border-left: 4px solid var(--color-salvia);
+  background: rgb(135 169 107 / 14%);
+  color: var(--color-texto);
+  font-size: 0.9rem;
+}
+
 .mensaje-error {
   display: flex;
   align-items: start;
