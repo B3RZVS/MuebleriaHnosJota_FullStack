@@ -69,9 +69,13 @@ function CartModal({ abierto, onCerrar }: CartModalProps) {
         }))
       );
 
-      await queryClient.invalidateQueries({
-        queryKey: ['pedidos', 'mis-pedidos'],
-      });
+      await Promise.all([
+        queryClient.invalidateQueries({
+          queryKey: ['pedidos', 'mis-pedidos'],
+        }),
+        queryClient.invalidateQueries({ queryKey: ['productos'] }),
+        queryClient.invalidateQueries({ queryKey: ['producto'] }),
+      ]);
 
       const carritoVaciado = await vaciar();
       setMensajeCompra({
@@ -141,7 +145,9 @@ function CartModal({ abierto, onCerrar }: CartModalProps) {
 
         {mensajeCompra && (
           <p
-            className={`mensaje-compra mensaje-compra--${mensajeCompra.tipo}`}
+            className={
+              mensajeCompra.tipo === 'error' ? 'mensaje-error' : 'mensaje-compra'
+            }
             role={mensajeCompra.tipo === 'error' ? 'alert' : 'status'}
           >
             {mensajeCompra.texto}
