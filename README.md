@@ -284,11 +284,14 @@ Frontend (Netlify) y API (Render) están en dominios diferentes, así que la coo
 
 ### Frontend
 
-- **TanStack Query** gestiona la carga de productos (estados de carga, error y reintentos). Se configuró con un solo reintento para que los errores aparezcan rápido. Al editar o eliminar un producto vuelve a pedir el catálogo y el carrito.
-- **Context API** maneja el estado del carrito, que es global a toda la aplicación.
+- **TanStack Query** gestiona la carga de productos y del perfil (estados de carga, error y reintentos). Se configuró con un solo reintento para que los errores aparezcan rápido. Al editar o eliminar un producto vuelve a pedir el catálogo y el carrito.
+- **Context API** maneja dos estados globales: la sesión (`AuthContext`) y el carrito (`CartContext`).
+- La sesión (token y usuario) se guarda en `localStorage`. Al recargar, `AuthContext` valida el token con `GET /api/auth/perfil`: si la API responde `401` cierra la sesión, y si no hay respuesta la mantiene.
+- `fetchConAuth` (`services/apiClient.ts`) agrega `Authorization: Bearer <token>` a las peticiones privadas. Si alguna recibe `401`, `AuthContext` cierra la sesión.
+- `ProtectedRoute` protege `/perfil`, `/mis-pedidos` y las rutas `/admin/*`. Sin sesión manda a `/login`, y después del login vuelve a la página pedida. Con `soloAdmin`, a un usuario sin rol admin lo manda al inicio.
 - La respuesta del carrito se **valida en tiempo de ejecución** (`esCarrito`) antes de usarla, para que un formato inesperado produzca un error claro y no una pantalla rota.
 - La URL de la API se centraliza en `utils/urls.ts` y se configura con `VITE_API_URL`.
-- Un hook por operación (`useProductosApi`, `useProductoApi`, `useActualizarProducto`, `useEliminarProducto`) mantiene los componentes simples.
+- Un hook por operación (`useProductosApi`, `useProductoApi`, `useActualizarProducto`, `useEliminarProducto`, `useLogin`, `useRegistro`) mantiene los componentes simples.
 - El mismo formulario (`ProductoCreate`) sirve para crear y para editar.
 
 ### Imágenes
