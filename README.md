@@ -36,7 +36,7 @@ Aplicación web full stack (MERN) para una mueblería: catálogo guardado en Mon
 ## Funcionalidades
 
 - Catálogo de productos con listado y vista de detalle (stock, especificaciones, materiales, medidas).
-- Administración del catálogo: crear, editar y eliminar productos desde formularios.
+- Administración del catálogo para el rol `admin`: crear, editar y eliminar productos desde formularios. Los botones solo los ve un admin, y las rutas `/admin/*` piden iniciar sesión con ese rol.
 - Carrito de compras: agregar, cambiar cantidad, quitar y vaciar, sin pasarse del stock. Se mantiene entre visitas mediante sesión.
 - Formulario de contacto con validación en el servidor.
 - Sesión con JWT: registro, login, persistencia al recargar, perfil y rutas privadas protegidas.
