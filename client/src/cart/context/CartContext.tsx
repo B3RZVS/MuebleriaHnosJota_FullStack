@@ -4,7 +4,8 @@ import {
   useQuery,
   useQueryClient,
 } from '@tanstack/react-query';
-import { useMemo, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, type ReactNode } from 'react';
+import { useAuth } from '../../auth/context/useAuth';
 import { carritoApi } from '../services/carritoApi';
 import type { Carrito } from '../types';
 import { CartContext, type CartContextValue } from './cart-context';
@@ -35,6 +36,8 @@ const mensajeError = (error: unknown) =>
 
 export function CartProvider({ children }: { children: ReactNode }) {
   const queryClient = useQueryClient();
+  const { token } = useAuth();
+  const tokenAnterior = useRef(token);
 
   const consultaCarrito = useQuery({
     queryKey: CARRITO_QUERY_KEY,
@@ -70,6 +73,19 @@ export function CartProvider({ children }: { children: ReactNode }) {
     mutationFn: carritoApi.vaciar,
     onSuccess: guardarCarrito,
   });
+  const vaciarCarrito = vaciarMutation.mutate;
+
+  useEffect(() => {
+    const cerrarSesion = Boolean(tokenAnterior.current && !token);
+    tokenAnterior.current = token;
+
+    if (!cerrarSesion) return;
+
+    void queryClient.cancelQueries({ queryKey: CARRITO_QUERY_KEY }).then(() => {
+      queryClient.setQueryData(CARRITO_QUERY_KEY, carritoVacio);
+      vaciarCarrito();
+    });
+  }, [queryClient, token, vaciarCarrito]);
 
   const productosAgregando = useMutationState<string>({
     filters: {
