@@ -300,9 +300,10 @@ Frontend (Netlify) y API (Render) están en dominios diferentes, así que la coo
 - La app **no arranca** en producción sin `SESSION_SECRET`.
 - Los JWT se firman con `JWT_SECRET` y expiran a las 24 horas; las rutas privadas de la API se validan con un middleware.
 - El alta, la edición y la baja de productos requieren rol `admin`; el registro crea usuarios con rol `cliente`.
+- Crear y ver pedidos requiere token, y cada usuario ve solo los suyos.
 - La cookie es `httpOnly` y expira a las 24 horas.
 - Los errores 500 no revelan el mensaje original.
-- Las entradas de productos, carrito y formulario de contacto se validan en el servidor.
+- Las entradas de productos, carrito, pedidos y formulario de contacto se validan en el servidor.
 - El alta y la edición de productos solo toman los campos del esquema, así no se puede elegir el `_id`.
 
 ### Frontend
