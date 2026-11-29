@@ -146,7 +146,9 @@ function CartModal({ abierto, onCerrar }: CartModalProps) {
         {mensajeCompra && (
           <p
             className={
-              mensajeCompra.tipo === 'error' ? 'mensaje-error' : 'mensaje-compra'
+              mensajeCompra.tipo === 'error'
+                ? 'mensaje-error'
+                : 'mensaje-compra'
             }
             role={mensajeCompra.tipo === 'error' ? 'alert' : 'status'}
           >
