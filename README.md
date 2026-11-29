@@ -68,13 +68,13 @@ MuebleriaHnosJota_FullStack/
 │   ├── .env.example              # Plantilla de variables de entorno
 │   └── src/
 │       ├── app.js                # Configuración de Express, CORS, sesión y rutas
-│       ├── routes/               # Definición de endpoints (auth, productos, carrito, contacto)
+│       ├── routes/               # Definición de endpoints (auth, productos, carrito, contacto, pedidos)
 │       ├── controllers/          # Validan la entrada y arman la respuesta HTTP
-│       ├── services/             # Lógica de negocio (registro, login, carrito, productos)
-│       ├── repositories/         # Acceso a datos (catálogo, carrito en sesión, consultas, usuarios)
+│       ├── services/             # Lógica de negocio (registro, login, carrito, productos, pedidos)
+│       ├── repositories/         # Acceso a datos (catálogo, carrito en sesión, consultas, usuarios, pedidos)
 │       ├── middlewares/          # logger, sesión, token JWT, rol admin, validación de contacto, 404 y errores
 │       ├── data/productos.js     # Datos iniciales para cargar el catálogo
-│       ├── models/               # Esquemas Product, Consulta y User de Mongoose
+│       ├── models/               # Esquemas Product, Consulta, User y Order de Mongoose
 │       ├── utils/auth.utils.js   # Validación del mail y datos públicos del usuario
 │       ├── config/database.js    # Conexión con MongoDB
 │       └── scripts/              # Carga inicial del catálogo y asignación del rol admin
@@ -87,7 +87,7 @@ MuebleriaHnosJota_FullStack/
         ├── auth/                 # Contexto de autenticación (AuthContext y useAuth)
         ├── cart/                 # Contexto, componentes, API y tipos del carrito
         ├── hooks/                # Hooks de React Query para productos, login, registro y avisos de navegación
-        ├── services/             # Llamadas fetch a la API (apiClient suma el token en las privadas)
+        ├── services/             # Llamadas fetch a la API, pedidos incluidos (apiClient suma el token en las privadas)
         ├── types/                # Tipos de TypeScript
         └── utils/                # URL de la API, formato de precios y sesión guardada en el navegador
 ```
