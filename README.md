@@ -308,11 +308,12 @@ Frontend (Netlify) y API (Render) están en dominios diferentes, así que la coo
 
 ### Frontend
 
-- **TanStack Query** gestiona la carga de productos y del perfil (estados de carga, error y reintentos). Se configuró con un solo reintento para que los errores aparezcan rápido. Al editar o eliminar un producto vuelve a pedir el catálogo y el carrito.
+- **TanStack Query** gestiona la carga de productos, del perfil y de los pedidos (estados de carga, error y reintentos). Se configuró con un solo reintento para que los errores aparezcan rápido. Al editar o eliminar un producto vuelve a pedir el catálogo y el carrito, y después de una compra vuelve a pedir el catálogo y los pedidos, así el detalle muestra el stock nuevo.
 - **Context API** maneja dos estados globales: la sesión (`AuthContext`) y el carrito (`CartContext`).
 - La sesión (token y usuario) se guarda en `localStorage`. Al recargar, `AuthContext` valida el token con `GET /api/auth/perfil`: si la API responde `401` cierra la sesión, y si no hay respuesta la mantiene.
 - `fetchConAuth` (`services/apiClient.ts`) agrega `Authorization: Bearer <token>` a las peticiones privadas. Si alguna recibe `401`, `AuthContext` cierra la sesión.
 - `ProtectedRoute` protege `/perfil`, `/mis-pedidos` y las rutas `/admin/*`. Sin sesión manda a `/login`, y después del login vuelve a la página pedida. Con `soloAdmin`, a un usuario sin rol admin lo manda al inicio.
+- "Finalizar compra" (`CartModal`) manda el carrito a `POST /api/pedidos` con el token y, si sale bien, lo vacía. `CartContext` también lo vacía cuando se cierra la sesión.
 - La respuesta del carrito se **valida en tiempo de ejecución** (`esCarrito`) antes de usarla, para que un formato inesperado produzca un error claro y no una pantalla rota.
 - La URL de la API se centraliza en `utils/urls.ts` y se configura con `VITE_API_URL`.
 - Un hook por operación (`useProductosApi`, `useProductoApi`, `useActualizarProducto`, `useEliminarProducto`, `useLogin`, `useRegistro`) mantiene los componentes simples.
