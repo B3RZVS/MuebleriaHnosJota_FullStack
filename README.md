@@ -275,7 +275,15 @@ Los productos, las consultas de contacto, los usuarios y los pedidos se persiste
 
 ### Carrito en la sesión del servidor
 
-El carrito se guarda en la sesión (`express-session`) y no en el navegador. Esto evita implementar login para un caso de uso que no lo necesita y mantiene los precios bajo control del servidor: el cliente envía solo `productoId` y `cantidad`, y el backend calcula precios y totales a partir del catálogo.
+El carrito se guarda en la sesión (`express-session`), así se puede armar sin tener cuenta. Los precios quedan bajo control del servidor: el cliente envía solo `productoId` y `cantidad`, y el backend calcula precios y totales a partir del catálogo.
+
+Para comprar sí hace falta iniciar sesión. El pedido se crea con el token y queda guardado en MongoDB a nombre del usuario. Al cerrar sesión el carrito se vacía, para que la próxima persona que use el navegador no lo vea.
+
+### Pedidos y stock
+
+- El stock se descuenta producto por producto con una actualización que solo se aplica si `stock >= cantidad`. Si dos personas compran la última unidad al mismo tiempo, una recibe `409` y el stock no queda negativo.
+- Si un descuento falla a mitad del pedido, se devuelve el stock que ya se había descontado y el pedido no se guarda.
+- El pedido copia el nombre y el precio de cada producto. Si después se edita o se borra el producto, el historial no cambia.
 
 ### Cookies entre dominios distintos
 
