@@ -1,6 +1,6 @@
 # Mueblería Hermanos Jota
 
-Aplicación web full stack (MERN) para una mueblería: catálogo guardado en MongoDB, detalle de cada pieza, carrito de compras, formulario de contacto y cuentas de usuario con registro y login. Los administradores pueden dar de alta, editar y eliminar productos.
+Aplicación web full stack (MERN) para una mueblería: catálogo guardado en MongoDB, detalle de cada pieza, carrito de compras, pedidos con historial, formulario de contacto y cuentas de usuario con registro y login. Los administradores pueden dar de alta, editar y eliminar productos.
 
 **Integrantes**
 
@@ -37,7 +37,9 @@ Aplicación web full stack (MERN) para una mueblería: catálogo guardado en Mon
 
 - Catálogo de productos con listado y vista de detalle (stock, especificaciones, materiales, medidas).
 - Administración del catálogo para el rol `admin`: crear, editar y eliminar productos desde formularios. Los botones solo los ve un admin, y las rutas `/admin/*` piden iniciar sesión con ese rol.
-- Carrito de compras: agregar, cambiar cantidad, quitar y vaciar, sin pasarse del stock. Se mantiene entre visitas mediante sesión.
+- Carrito de compras: agregar, cambiar cantidad, quitar y vaciar, sin pasarse del stock. Se mantiene entre visitas mediante sesión y se vacía al cerrar sesión.
+- Compra con sesión iniciada: "Finalizar compra" registra el pedido, descuenta el stock y vacía el carrito. Sin sesión, lleva a `/login` y después vuelve a la página donde estaba.
+- Historial de compras en `/mis-pedidos`, del más nuevo al más viejo, con productos, cantidades y total.
 - Formulario de contacto con validación en el servidor.
 - Sesión con JWT: registro, login, persistencia al recargar, perfil y rutas privadas protegidas.
 - Navegación SPA con rutas: `/`, `/productos`, `/productos/:id`, `/contacto`, `/login`, `/registro`, `/perfil`, `/mis-pedidos`, `/admin/crear-producto` y `/admin/editar-producto/:id`. Cualquier otra muestra una página 404.
