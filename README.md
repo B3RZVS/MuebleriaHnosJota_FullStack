@@ -1,6 +1,6 @@
 # Mueblería Hermanos Jota
 
-Aplicación web para una mueblería, sprint 5 y 6: catálogo guardado en MongoDB con alta, edición y baja de productos, detalle de cada pieza, carrito de compras y formulario de contacto.
+Aplicación web full stack (MERN) para una mueblería: catálogo guardado en MongoDB, detalle de cada pieza, carrito de compras, pedidos con historial, formulario de contacto y cuentas de usuario con registro y login. Los administradores pueden dar de alta, editar y eliminar productos.
 
 **Integrantes**
 
@@ -36,8 +36,10 @@ Aplicación web para una mueblería, sprint 5 y 6: catálogo guardado en MongoDB
 ## Funcionalidades
 
 - Catálogo de productos con listado y vista de detalle (stock, especificaciones, materiales, medidas).
-- Administración del catálogo: crear, editar y eliminar productos desde formularios.
-- Carrito de compras: agregar, cambiar cantidad, quitar y vaciar, sin pasarse del stock. Se mantiene entre visitas mediante sesión.
+- Administración del catálogo para el rol `admin`: crear, editar y eliminar productos desde formularios. Los botones solo los ve un admin, y las rutas `/admin/*` piden iniciar sesión con ese rol.
+- Carrito de compras: agregar, cambiar cantidad, quitar y vaciar, sin pasarse del stock. Se mantiene entre visitas mediante sesión y se vacía al cerrar sesión.
+- Compra con sesión iniciada: "Finalizar compra" registra el pedido, descuenta el stock y vacía el carrito. Sin sesión, lleva a `/login` y después vuelve a la página donde estaba.
+- Historial de compras en `/mis-pedidos`, del más nuevo al más viejo, con productos, cantidades y total.
 - Formulario de contacto con validación en el servidor.
 - Sesión con JWT: registro, login, persistencia al recargar, perfil y rutas privadas protegidas.
 - Navegación SPA con rutas: `/`, `/productos`, `/productos/:id`, `/contacto`, `/login`, `/registro`, `/perfil`, `/mis-pedidos`, `/admin/crear-producto` y `/admin/editar-producto/:id`. Cualquier otra muestra una página 404.
@@ -46,10 +48,10 @@ Aplicación web para una mueblería, sprint 5 y 6: catálogo guardado en MongoDB
 
 | Capa | Tecnologías |
 |---|---|
-| **Backend** | Node.js, Express 5, Mongoose, MongoDB, `express-session`, `cors`, `dotenv`, `http-errors` (ES Modules) |
+| **Backend** | Node.js, Express 5, Mongoose, MongoDB, `express-session`, `bcrypt`, `jsonwebtoken`, `cors`, `dotenv`, `http-errors` (ES Modules) |
 | **Frontend** | React 19, TypeScript, Vite, React Router 7, TanStack Query 5, react-icons |
 | **Calidad** | ESLint, Prettier, Husky, lint-staged, commitlint |
-| **Despliegue** | Render (API) y Netlify (frontend) |
+| **Despliegue** | Render (API), Netlify (frontend) y MongoDB Atlas (base de datos) |
 
 ## Estructura del proyecto
 
@@ -66,31 +68,33 @@ MuebleriaHnosJota_FullStack/
 │   ├── .env.example              # Plantilla de variables de entorno
 │   └── src/
 │       ├── app.js                # Configuración de Express, CORS, sesión y rutas
-│       ├── routes/               # Definición de endpoints (productos, carrito, contacto)
+│       ├── routes/               # Definición de endpoints (auth, productos, carrito, contacto, pedidos)
 │       ├── controllers/          # Validan la entrada y arman la respuesta HTTP
-│       ├── services/             # Lógica de negocio (carrito, productos)
-│       ├── repositories/         # Acceso a datos (catálogo, carrito en sesión, consultas)
-│       ├── middlewares/          # logger, sesión, validación de contacto, 404 y errores
+│       ├── services/             # Lógica de negocio (registro, login, carrito, productos, pedidos)
+│       ├── repositories/         # Acceso a datos (catálogo, carrito en sesión, consultas, usuarios, pedidos)
+│       ├── middlewares/          # logger, sesión, token JWT, rol admin, validación de contacto, 404 y errores
 │       ├── data/productos.js     # Datos iniciales para cargar el catálogo
-│       ├── models/               # Esquemas Product y Consulta de Mongoose
+│       ├── models/               # Esquemas Product, Consulta, User y Order de Mongoose
+│       ├── utils/auth.utils.js   # Validación del mail y datos públicos del usuario
 │       ├── config/database.js    # Conexión con MongoDB
-│       └── scripts/              # Carga inicial del catálogo
+│       └── scripts/              # Carga inicial del catálogo y asignación del rol admin
 └── client/
     ├── .env.example              # Plantilla de variables de entorno
     ├── public/_redirects         # Fallback de la SPA para Netlify
     └── src/
-        ├── views/                # Pantallas: Home, Productos, ProductoDetails, ProductoEdit, NotFound
-        ├── components/           # Navbar, Footer, ProductCard, ProductList, ProductoCreate, ImagenProducto, ContactForm
+        ├── views/                # Pantallas: Home, Productos, ProductoDetails, ProductoEdit, Login, Registro, Perfil, MisPedidos, NotFound
+        ├── components/           # Navbar, Footer, ProductCard, ProductList, ProductoCreate, ImagenProducto, ContactForm, ProtectedRoute
+        ├── auth/                 # Contexto de autenticación (AuthContext y useAuth)
         ├── cart/                 # Contexto, componentes, API y tipos del carrito
-        ├── hooks/                # Hooks de React Query para productos y avisos de navegación
-        ├── services/             # Llamadas fetch a la API
+        ├── hooks/                # Hooks de React Query para productos, login, registro y avisos de navegación
+        ├── services/             # Llamadas fetch a la API, pedidos incluidos (apiClient suma el token en las privadas)
         ├── types/                # Tipos de TypeScript
-        └── utils/                # URL de la API y formato de precios
+        └── utils/                # URL de la API, formato de precios y sesión guardada en el navegador
 ```
 
 ## Requisitos
 
-- **Node.js 20.19 o superior** (o 22.12+). Lo exige Vite 8 en el frontend; el backend funciona desde Node 18.
+- **Node.js 22 (desde 22.12) o 24.** Son las versiones que declara `engines` en el backend, y Render las usa para elegir con cuál correr. También cumplen lo que pide Vite 8 en el frontend.
 - **npm** (incluido con Node).
 - Git.
 
@@ -223,6 +227,19 @@ El carrito pertenece a la sesión del visitante, por lo que las peticiones deben
 | `DELETE` | `/api/carrito/items/:productoId` | — | Quita un ítem |
 | `DELETE` | `/api/carrito` | — | Vacía el carrito |
 
+### Pedidos
+
+Las dos rutas requieren `Authorization: Bearer <token>`; sin token responden `401`.
+
+| Método | Ruta | Cuerpo | Descripción |
+|---|---|---|---|
+| `POST` | `/api/pedidos` | `{ productos: [{ productoId, cantidad }] }` | Crea el pedido del usuario, descuenta el stock y responde `201` con el pedido. |
+| `GET` | `/api/pedidos/mis-pedidos` | — | Lista los pedidos del usuario, del más nuevo al más viejo. |
+
+Cada pedido tiene `id`, `usuario`, `productos` (con `producto`, `nombre`, `cantidad`, `precio` y `subtotal`), `total` y `fechaPedido`. El cliente manda solo ids y cantidades: precios, subtotales y total salen del catálogo. Si un producto viene repetido, se suman las cantidades.
+
+Responde `400` si la lista está vacía, si un id no es válido o si una cantidad no es un entero mayor que cero; `404` si un producto no existe, y `409` si no alcanza el stock.
+
 ### Contacto
 
 | Método | Ruta | Cuerpo | Descripción |
@@ -238,9 +255,9 @@ Los errores se devuelven como JSON: `{ "mensaje": "..." }`. Los de validación d
 ```mermaid
 flowchart LR
     U[Navegador] -->|HTML / JS / CSS| N[Netlify<br/>React SPA]
-    U -->|fetch + cookie de sesión| R[Render<br/>API Express]
+    U -->|fetch + cookie de sesión + token JWT| R[Render<br/>API Express]
     R --> S[(Sesión<br/>carrito)]
-    R --> P[(MongoDB<br/>productos y consultas)]
+    R --> P[(MongoDB Atlas<br/>productos, consultas, usuarios y pedidos)]
 ```
 
 ### Backend en capas
@@ -254,11 +271,19 @@ El backend separa responsabilidades en cuatro capas: **routes → controllers �
 
 Los errores llegan todos al mismo middleware, que traduce los de Mongoose a `400` o `409` y responde `{ mensaje }`.
 
-Los productos y las consultas de contacto se persisten en MongoDB mediante Mongoose. La carga inicial del catálogo se ejecuta con `npm run seed:products` y solo se permite cuando la colección está vacía.
+Los productos, las consultas de contacto, los usuarios y los pedidos se persisten en MongoDB mediante Mongoose. La carga inicial del catálogo se ejecuta con `npm run seed:products` y solo se permite cuando la colección está vacía.
 
 ### Carrito en la sesión del servidor
 
-El carrito se guarda en la sesión (`express-session`) y no en el navegador. Esto evita implementar login para un caso de uso que no lo necesita y mantiene los precios bajo control del servidor: el cliente envía solo `productoId` y `cantidad`, y el backend calcula precios y totales a partir del catálogo.
+El carrito se guarda en la sesión (`express-session`), así se puede armar sin tener cuenta. Los precios quedan bajo control del servidor: el cliente envía solo `productoId` y `cantidad`, y el backend calcula precios y totales a partir del catálogo.
+
+Para comprar sí hace falta iniciar sesión. El pedido se crea con el token y queda guardado en MongoDB a nombre del usuario. Al cerrar sesión el carrito se vacía, para que la próxima persona que use el navegador no lo vea.
+
+### Pedidos y stock
+
+- El stock se descuenta producto por producto con una actualización que solo se aplica si `stock >= cantidad`. Si dos personas compran la última unidad al mismo tiempo, una recibe `409` y el stock no queda negativo.
+- Si un descuento falla a mitad del pedido, se devuelve el stock que ya se había descontado y el pedido no se guarda.
+- El pedido copia el nombre y el precio de cada producto. Si después se edita o se borra el producto, el historial no cambia.
 
 ### Cookies entre dominios distintos
 
@@ -275,18 +300,23 @@ Frontend (Netlify) y API (Render) están en dominios diferentes, así que la coo
 - La app **no arranca** en producción sin `SESSION_SECRET`.
 - Los JWT se firman con `JWT_SECRET` y expiran a las 24 horas; las rutas privadas de la API se validan con un middleware.
 - El alta, la edición y la baja de productos requieren rol `admin`; el registro crea usuarios con rol `cliente`.
+- Crear y ver pedidos requiere token, y cada usuario ve solo los suyos.
 - La cookie es `httpOnly` y expira a las 24 horas.
 - Los errores 500 no revelan el mensaje original.
-- Las entradas de productos, carrito y formulario de contacto se validan en el servidor.
+- Las entradas de productos, carrito, pedidos y formulario de contacto se validan en el servidor.
 - El alta y la edición de productos solo toman los campos del esquema, así no se puede elegir el `_id`.
 
 ### Frontend
 
-- **TanStack Query** gestiona la carga de productos (estados de carga, error y reintentos). Se configuró con un solo reintento para que los errores aparezcan rápido. Al editar o eliminar un producto vuelve a pedir el catálogo y el carrito.
-- **Context API** maneja el estado del carrito, que es global a toda la aplicación.
+- **TanStack Query** gestiona la carga de productos, del perfil y de los pedidos (estados de carga, error y reintentos). Se configuró con un solo reintento para que los errores aparezcan rápido. Al editar o eliminar un producto vuelve a pedir el catálogo y el carrito, y después de una compra vuelve a pedir el catálogo y los pedidos, así el detalle muestra el stock nuevo.
+- **Context API** maneja dos estados globales: la sesión (`AuthContext`) y el carrito (`CartContext`).
+- La sesión (token y usuario) se guarda en `localStorage`. Al recargar, `AuthContext` valida el token con `GET /api/auth/perfil`: si la API responde `401` cierra la sesión, y si no hay respuesta la mantiene.
+- `fetchConAuth` (`services/apiClient.ts`) agrega `Authorization: Bearer <token>` a las peticiones privadas. Si alguna recibe `401`, `AuthContext` cierra la sesión.
+- `ProtectedRoute` protege `/perfil`, `/mis-pedidos` y las rutas `/admin/*`. Sin sesión manda a `/login`, y después del login vuelve a la página pedida. Con `soloAdmin`, a un usuario sin rol admin lo manda al inicio.
+- "Finalizar compra" (`CartModal`) manda el carrito a `POST /api/pedidos` con el token y, si sale bien, lo vacía. `CartContext` también lo vacía cuando se cierra la sesión.
 - La respuesta del carrito se **valida en tiempo de ejecución** (`esCarrito`) antes de usarla, para que un formato inesperado produzca un error claro y no una pantalla rota.
 - La URL de la API se centraliza en `utils/urls.ts` y se configura con `VITE_API_URL`.
-- Un hook por operación (`useProductosApi`, `useProductoApi`, `useActualizarProducto`, `useEliminarProducto`) mantiene los componentes simples.
+- Un hook por operación (`useProductosApi`, `useProductoApi`, `useActualizarProducto`, `useEliminarProducto`, `useLogin`, `useRegistro`) mantiene los componentes simples.
 - El mismo formulario (`ProductoCreate`) sirve para crear y para editar.
 
 ### Imágenes
@@ -294,6 +324,21 @@ Frontend (Netlify) y API (Render) están en dominios diferentes, así que la coo
 Las imágenes de los productos se sirven desde un repositorio aparte publicado con GitHub Pages, lo que mantiene este repo liviano y evita servir archivos estáticos desde la API.
 
 ## Despliegue
+
+### Base de datos en MongoDB Atlas
+
+1. Crear un cluster gratuito (M0).
+2. En **Database Access**, crear un usuario de base de datos con contraseña.
+3. En **Network Access**, permitir `0.0.0.0/0` para que Render pueda conectarse.
+4. En **Connect → Drivers**, copiar la URI, reemplazar `<password>` y agregar el nombre de la base antes del `?`:
+
+   ```
+   mongodb+srv://<usuario>:<password>@<cluster>.mongodb.net/<base>?retryWrites=true&w=majority
+   ```
+
+5. Usar esa URI como `MONGODB_URI` en Render. Para cargar el catálogo, correr una vez `npm run seed:products` en local con la misma URI.
+
+Para desarrollo conviene usar otra base del mismo cluster (otro nombre en la URI), así las pruebas locales no tocan los datos de producción.
 
 ### Backend en Render
 
@@ -339,6 +384,8 @@ Las imágenes de los productos se sirven desde un repositorio aparte publicado c
 
 ### Orden recomendado
 
-1. Desplegar primero el backend y copiar su URL.
-2. Desplegar el frontend con esa URL en `VITE_API_URL`.
-3. Volver a Render y completar `CLIENT_ORIGIN` con la URL de Netlify.
+1. Crear la base en Atlas y copiar su URI.
+2. Desplegar el backend con esa URI en `MONGODB_URI` y copiar su URL.
+3. Desplegar el frontend con esa URL en `VITE_API_URL`.
+4. Volver a Render y completar `CLIENT_ORIGIN` con la URL de Netlify.
+5. Registrar en el sitio la cuenta que va a administrar el catálogo y darle el rol con `npm run promote:admin -- correo@ejemplo.com`, corriendo el comando en local con la `MONGODB_URI` de Atlas.
