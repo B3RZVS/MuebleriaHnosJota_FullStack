@@ -388,3 +388,4 @@ Para desarrollo conviene usar otra base del mismo cluster (otro nombre en la URI
 2. Desplegar el backend con esa URI en `MONGODB_URI` y copiar su URL.
 3. Desplegar el frontend con esa URL en `VITE_API_URL`.
 4. Volver a Render y completar `CLIENT_ORIGIN` con la URL de Netlify.
+5. Registrar en el sitio la cuenta que va a administrar el catálogo y darle el rol con `npm run promote:admin -- correo@ejemplo.com`, corriendo el comando en local con la `MONGODB_URI` de Atlas.
