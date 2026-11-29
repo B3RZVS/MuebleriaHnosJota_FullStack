@@ -227,6 +227,19 @@ El carrito pertenece a la sesión del visitante, por lo que las peticiones deben
 | `DELETE` | `/api/carrito/items/:productoId` | — | Quita un ítem |
 | `DELETE` | `/api/carrito` | — | Vacía el carrito |
 
+### Pedidos
+
+Las dos rutas requieren `Authorization: Bearer <token>`; sin token responden `401`.
+
+| Método | Ruta | Cuerpo | Descripción |
+|---|---|---|---|
+| `POST` | `/api/pedidos` | `{ productos: [{ productoId, cantidad }] }` | Crea el pedido del usuario, descuenta el stock y responde `201` con el pedido. |
+| `GET` | `/api/pedidos/mis-pedidos` | — | Lista los pedidos del usuario, del más nuevo al más viejo. |
+
+Cada pedido tiene `id`, `usuario`, `productos` (con `producto`, `nombre`, `cantidad`, `precio` y `subtotal`), `total` y `fechaPedido`. El cliente manda solo ids y cantidades: precios, subtotales y total salen del catálogo. Si un producto viene repetido, se suman las cantidades.
+
+Responde `400` si la lista está vacía, si un id no es válido o si una cantidad no es un entero mayor que cero; `404` si un producto no existe, y `409` si no alcanza el stock.
+
 ### Contacto
 
 | Método | Ruta | Cuerpo | Descripción |
