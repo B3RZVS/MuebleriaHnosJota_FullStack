@@ -244,7 +244,7 @@ flowchart LR
     U[Navegador] -->|HTML / JS / CSS| N[Netlify<br/>React SPA]
     U -->|fetch + cookie de sesión + token JWT| R[Render<br/>API Express]
     R --> S[(Sesión<br/>carrito)]
-    R --> P[(MongoDB Atlas<br/>productos, consultas y usuarios)]
+    R --> P[(MongoDB Atlas<br/>productos, consultas, usuarios y pedidos)]
 ```
 
 ### Backend en capas
@@ -258,7 +258,7 @@ El backend separa responsabilidades en cuatro capas: **routes → controllers �
 
 Los errores llegan todos al mismo middleware, que traduce los de Mongoose a `400` o `409` y responde `{ mensaje }`.
 
-Los productos y las consultas de contacto se persisten en MongoDB mediante Mongoose. La carga inicial del catálogo se ejecuta con `npm run seed:products` y solo se permite cuando la colección está vacía.
+Los productos, las consultas de contacto, los usuarios y los pedidos se persisten en MongoDB mediante Mongoose. La carga inicial del catálogo se ejecuta con `npm run seed:products` y solo se permite cuando la colección está vacía.
 
 ### Carrito en la sesión del servidor
 
